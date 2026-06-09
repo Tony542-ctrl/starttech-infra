@@ -1,0 +1,89 @@
+# ============================================================
+# StartTech — CloudWatch Logs Insights Queries
+# ============================================================
+# Use these queries in the CloudWatch Logs Insights console.
+# Log Group: /starttech/backend/application
+# ============================================================
+
+# --- 1. Error Rate Over Time ---
+# Shows the count of errors vs total requests per 5 minute interval.
+filter @message like /error|ERROR|panic|PANIC/
+| stats count(*) as error_count by bin(5m) as time_window
+| sort time_window desc
+
+
+# --- 2. Slowest Endpoints ---
+# Finds the slowest API endpoints by average duration.
+parse @message '{"timestamp":"*","method":"*","path":"*","status_code":*,"duration_ms":"*"' as ts, method, path, status, duration
+| stats avg(duration) as avg_duration, max(duration) as max_duration, count(*) as request_count by path
+| sort avg_duration desc
+| limit 20
+
+
+# --- 3. Top Error Messages ---
+# Groups and counts the most frequent error messages.
+filter @message like /error|ERROR/
+| parse @message '"path":"*"' as path
+| parse @message '"status_code":*,' as status_code
+| filter status_code >= 400
+| stats count(*) as error_count by path, status_code
+| sort error_count desc
+| limit 20
+
+
+# --- 4. Request Volume by Endpoint ---
+# Shows the number of requests per endpoint, useful for capacity planning.
+parse @message '"method":"*","path":"*"' as method, path
+| stats count(*) as request_count by method, path
+| sort request_count desc
+| limit 30
+
+
+# --- 5. Failed Health Checks ---
+# Identifies failed health check responses.
+parse @message '"path":"*","status_code":*,' as path, status_code
+| filter path = "/health" and status_code != 200
+| stats count(*) as failure_count by bin(5m) as time_window
+| sort time_window desc
+
+
+# --- 6. HTTP Status Code Distribution ---
+# Overall distribution of response status codes.
+parse @message '"status_code":*,' as status_code
+| stats count(*) as count by status_code
+| sort count desc
+
+
+# --- 7. 5xx Errors with Full Context ---
+# Shows full log entries for server errors to aid debugging.
+parse @message '"status_code":*,' as status_code
+| filter status_code >= 500
+| sort @timestamp desc
+| limit 50
+
+
+# --- 8. Unique Clients by IP ---
+# Shows the most active client IPs.
+parse @message '"remote_addr":"*"' as remote_addr
+| stats count(*) as request_count by remote_addr
+| sort request_count desc
+| limit 20
+
+
+# --- 9. Response Time Percentiles ---
+# Calculates p50, p90, p99 response times across all endpoints.
+parse @message '"duration_ms":"*"' as duration
+| stats avg(duration) as avg_ms,
+        pct(duration, 50) as p50_ms,
+        pct(duration, 90) as p90_ms,
+        pct(duration, 99) as p99_ms,
+        count(*) as total_requests
+| limit 1
+
+
+# --- 10. Deployment Events ---
+# Tracks user-data execution logs for new instance deployments.
+# Log Group: /starttech/backend/application (user-data stream)
+filter @message like /User Data|Starting|Pulling|container/
+| sort @timestamp desc
+| limit 50

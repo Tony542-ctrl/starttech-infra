@@ -1,0 +1,29 @@
+# ------------------------------------------------------------------------------
+# StartTech Infrastructure — Example Variable Values
+# Copy this file to terraform.tfvars and fill in your values.
+# ------------------------------------------------------------------------------
+
+project_name = "starttech"
+aws_region   = "us-east-1"
+environment  = "prod"
+
+# Networking
+vpc_cidr          = "10.0.0.0/16"
+ssh_allowed_cidrs = ["YOUR_IP/32"]  # Replace with your IP
+
+# Compute
+instance_type = "t3.micro"
+app_port      = 8080
+asg_min       = 1
+asg_max       = 4
+asg_desired   = 2
+image_tag     = "latest"
+
+# Storage
+redis_node_type = "cache.t3.micro"
+
+# Database
+mongodb_uri = "mongodb+srv://user:password@cluster.mongodb.net/starttech?retryWrites=true&w=majority"
+
+# Monitoring (optional)
+alarm_sns_topic_arn = ""

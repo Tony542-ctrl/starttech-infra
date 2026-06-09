@@ -1,0 +1,194 @@
+{
+  "widgets": [
+    {
+      "height": 3,
+      "width": 24,
+      "y": 0,
+      "x": 0,
+      "type": "text",
+      "properties": {
+        "markdown": "# 🚀 StartTech Infrastructure Dashboard\n**Real-time monitoring for all application components**"
+      }
+    },
+    {
+      "height": 6,
+      "width": 8,
+      "y": 3,
+      "x": 0,
+      "type": "metric",
+      "properties": {
+        "title": "ALB Request Count",
+        "metrics": [
+          ["AWS/ApplicationELB", "RequestCount", "LoadBalancer", "${alb_arn_suffix}", { "stat": "Sum", "period": 60 }]
+        ],
+        "view": "timeSeries",
+        "region": "${aws_region}",
+        "period": 60
+      }
+    },
+    {
+      "height": 6,
+      "width": 8,
+      "y": 3,
+      "x": 8,
+      "type": "metric",
+      "properties": {
+        "title": "ALB Response Time (p50 / p99)",
+        "metrics": [
+          ["AWS/ApplicationELB", "TargetResponseTime", "LoadBalancer", "${alb_arn_suffix}", { "stat": "p50", "period": 60, "label": "p50" }],
+          ["AWS/ApplicationELB", "TargetResponseTime", "LoadBalancer", "${alb_arn_suffix}", { "stat": "p99", "period": 60, "label": "p99" }]
+        ],
+        "view": "timeSeries",
+        "region": "${aws_region}",
+        "yAxis": { "left": { "label": "Seconds", "min": 0 } }
+      }
+    },
+    {
+      "height": 6,
+      "width": 8,
+      "y": 3,
+      "x": 16,
+      "type": "metric",
+      "properties": {
+        "title": "ALB HTTP Errors (4xx / 5xx)",
+        "metrics": [
+          ["AWS/ApplicationELB", "HTTPCode_Target_4XX_Count", "LoadBalancer", "${alb_arn_suffix}", { "stat": "Sum", "period": 60, "label": "4xx", "color": "#f59e0b" }],
+          ["AWS/ApplicationELB", "HTTPCode_Target_5XX_Count", "LoadBalancer", "${alb_arn_suffix}", { "stat": "Sum", "period": 60, "label": "5xx", "color": "#ef4444" }]
+        ],
+        "view": "timeSeries",
+        "region": "${aws_region}"
+      }
+    },
+    {
+      "height": 6,
+      "width": 8,
+      "y": 9,
+      "x": 0,
+      "type": "metric",
+      "properties": {
+        "title": "ASG Instance Count",
+        "metrics": [
+          ["AWS/AutoScaling", "GroupInServiceInstances", "AutoScalingGroupName", "${asg_name}", { "stat": "Average", "period": 60, "label": "In Service" }],
+          ["AWS/AutoScaling", "GroupDesiredCapacity", "AutoScalingGroupName", "${asg_name}", { "stat": "Average", "period": 60, "label": "Desired" }]
+        ],
+        "view": "timeSeries",
+        "region": "${aws_region}",
+        "yAxis": { "left": { "min": 0 } }
+      }
+    },
+    {
+      "height": 6,
+      "width": 8,
+      "y": 9,
+      "x": 8,
+      "type": "metric",
+      "properties": {
+        "title": "EC2 CPU Utilization",
+        "metrics": [
+          ["AWS/EC2", "CPUUtilization", "AutoScalingGroupName", "${asg_name}", { "stat": "Average", "period": 60, "label": "Average CPU" }],
+          ["AWS/EC2", "CPUUtilization", "AutoScalingGroupName", "${asg_name}", { "stat": "Maximum", "period": 60, "label": "Max CPU" }]
+        ],
+        "view": "timeSeries",
+        "region": "${aws_region}",
+        "yAxis": { "left": { "label": "%", "min": 0, "max": 100 } }
+      }
+    },
+    {
+      "height": 6,
+      "width": 8,
+      "y": 9,
+      "x": 16,
+      "type": "metric",
+      "properties": {
+        "title": "ALB Healthy / Unhealthy Hosts",
+        "metrics": [
+          ["AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", "${target_group_arn_suffix}", "LoadBalancer", "${alb_arn_suffix}", { "stat": "Average", "period": 60, "label": "Healthy", "color": "#22c55e" }],
+          ["AWS/ApplicationELB", "UnHealthyHostCount", "TargetGroup", "${target_group_arn_suffix}", "LoadBalancer", "${alb_arn_suffix}", { "stat": "Average", "period": 60, "label": "Unhealthy", "color": "#ef4444" }]
+        ],
+        "view": "timeSeries",
+        "region": "${aws_region}",
+        "yAxis": { "left": { "min": 0 } }
+      }
+    },
+    {
+      "height": 6,
+      "width": 8,
+      "y": 15,
+      "x": 0,
+      "type": "metric",
+      "properties": {
+        "title": "Redis CPU Utilization",
+        "metrics": [
+          ["AWS/ElastiCache", "CPUUtilization", "CacheClusterId", "${redis_cluster_id}", { "stat": "Average", "period": 60 }]
+        ],
+        "view": "timeSeries",
+        "region": "${aws_region}",
+        "yAxis": { "left": { "label": "%", "min": 0, "max": 100 } }
+      }
+    },
+    {
+      "height": 6,
+      "width": 8,
+      "y": 15,
+      "x": 8,
+      "type": "metric",
+      "properties": {
+        "title": "Redis Memory Usage",
+        "metrics": [
+          ["AWS/ElastiCache", "DatabaseMemoryUsagePercentage", "CacheClusterId", "${redis_cluster_id}", { "stat": "Average", "period": 60 }]
+        ],
+        "view": "timeSeries",
+        "region": "${aws_region}",
+        "yAxis": { "left": { "label": "%", "min": 0, "max": 100 } }
+      }
+    },
+    {
+      "height": 6,
+      "width": 8,
+      "y": 15,
+      "x": 16,
+      "type": "metric",
+      "properties": {
+        "title": "Redis Cache Hits vs Misses",
+        "metrics": [
+          ["AWS/ElastiCache", "CacheHits", "CacheClusterId", "${redis_cluster_id}", { "stat": "Sum", "period": 60, "label": "Hits", "color": "#22c55e" }],
+          ["AWS/ElastiCache", "CacheMisses", "CacheClusterId", "${redis_cluster_id}", { "stat": "Sum", "period": 60, "label": "Misses", "color": "#f59e0b" }]
+        ],
+        "view": "timeSeries",
+        "region": "${aws_region}"
+      }
+    },
+    {
+      "height": 6,
+      "width": 12,
+      "y": 21,
+      "x": 0,
+      "type": "metric",
+      "properties": {
+        "title": "CloudFront Requests",
+        "metrics": [
+          ["AWS/CloudFront", "Requests", "DistributionId", "${cloudfront_distribution_id}", "Region", "Global", { "stat": "Sum", "period": 300 }]
+        ],
+        "view": "timeSeries",
+        "region": "us-east-1"
+      }
+    },
+    {
+      "height": 6,
+      "width": 12,
+      "y": 21,
+      "x": 12,
+      "type": "metric",
+      "properties": {
+        "title": "CloudFront Error Rate",
+        "metrics": [
+          ["AWS/CloudFront", "4xxErrorRate", "DistributionId", "${cloudfront_distribution_id}", "Region", "Global", { "stat": "Average", "period": 300, "label": "4xx %", "color": "#f59e0b" }],
+          ["AWS/CloudFront", "5xxErrorRate", "DistributionId", "${cloudfront_distribution_id}", "Region", "Global", { "stat": "Average", "period": 300, "label": "5xx %", "color": "#ef4444" }]
+        ],
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "yAxis": { "left": { "label": "%", "min": 0 } }
+      }
+    }
+  ]
+}
